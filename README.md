@@ -8,6 +8,8 @@ and how that lines up with what the robot said.
 Everything runs in the browser. The transcript never leaves your computer, which matters for
 study data.
 
+**Try it live:** [huggingface.co/spaces/Aro231/conversation-emotion-timeline](https://huggingface.co/spaces/Aro231/conversation-emotion-timeline)
+
 ## What it does
 
 - Reads a transcript in `Speaker: text` format (timestamps like `[00:01:23]` optional) or a CSV
@@ -32,7 +34,9 @@ and runs in the browser through [Transformers.js](https://huggingface.co/docs/tr
 Limitations: the model reads only the words, not tone of voice or facial expression. It was trained
 on written everyday dialogue, so spoken transcripts and robot dialogue are out of its training
 domain. Most conversation is neutral, so it is cautious and often labels mild emotions as neutral.
-Treat the output as a starting point for analysis, not ground truth.
+On the robot quiz example, for instance, "This is so annoying" comes out as surprise rather
+than anger, and "I'm a bit nervous" as neutral rather than fear. Treat the output as a starting
+point for analysis, not ground truth.
 
 ## Run it locally
 
