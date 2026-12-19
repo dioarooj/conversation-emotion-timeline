@@ -21,6 +21,9 @@ study data.
   likely emotion, bar height is how emotional the turn is (the probability it is not neutral).
   Hover a bar to read the turn, click it to jump to it in the table.
 - Shows a **per-speaker summary** of how often each emotion appears.
+- Measures **emotion dynamics** for each speaker: *inertia* (does the speaker stay in their own
+  emotional state from one turn to their next?) and *contagion* (does the speaker pick up the other
+  person's state from the turn before?). These measures are validated against human labels; see below.
 - Exports a **CSV** with every emotion's probability for every turn, ready for R, pandas or a
   spreadsheet, so sessions and study conditions can be compared.
 
@@ -37,6 +40,42 @@ domain. Most conversation is neutral, so it is cautious and often labels mild em
 On the robot quiz example, for instance, "This is so annoying" comes out as surprise rather
 than anger, and "I'm a bit nervous" as neutral rather than fear. Treat the output as a starting
 point for analysis, not ground truth.
+
+## Are the dynamics numbers trustworthy?
+
+Emotion contagion and inertia are standard measures in affective science, but here they are computed
+from a classifier's output, not from human ratings. [`research/`](research/README.md) checks them
+against human labels on 1,000 DailyDialog conversations (7,740 turns), using the exact model the app runs.
+Everything was measured on a CPU and can be rerun with three commands.
+
+![Validation of the dynamics measures](research/results/dynamics_validation.png)
+
+What came out:
+
+- **Pooled over many conversations, the model's probabilities recover the human-label values.**
+  Valence contagion is 0.46 from the model and 0.41 from human labels; inertia is 0.42 and 0.48.
+  Using only the top label underestimates every measure, so the app uses the probabilities. The
+  "which emotion follows which" matrix matches the human one closely (correlation 0.97).
+- **Most of that correlation is shared mood, not contagion.** Once each conversation's average is
+  removed, human labels show no turn-to-turn contagion (0.01, 95% CI [-0.06, 0.07]) but some
+  inertia (0.12 [0.07, 0.18]). The app's model reports contagion of 0.11 [0.06, 0.15].
+- **Context in the classifier creates contagion that isn't there.** In a controlled test with the
+  same classifier trained with 0, 1 or 2 previous turns, context raises emotions-only macro-F1 from
+  0.357 to 0.39 but raises within-conversation contagion from -0.02 to 0.16 and 0.19, while human
+  labels show 0.01. **To measure contagion, set Context to "None".** The app warns when it isn't.
+- **Single sessions are noisy.** A conversation's mean valence agrees with the human labels at
+  Spearman 0.68, but contagion from a single session of 10 or more turns only at 0.43. Compare
+  conditions over many sessions, not single values.
+
+## Tests
+
+```bash
+npm test                           # TypeScript (Vitest)
+cd research && python -m pytest    # Python
+```
+
+Both implementations of the dynamics measures are checked against the same fixture
+(`research/fixture.json`), so the numbers in the app and in the validation study are computed the same way.
 
 ## Run it locally
 
@@ -60,6 +99,10 @@ static Hugging Face Space.
 | `src/model/worker.ts` | Loads the model and classifies turns in a background thread, so the page never freezes |
 | `src/model/useClassifier.ts` | Connects the page to the worker and collects results as they arrive |
 | `src/analysis.ts` | Per-speaker summaries and the CSV export |
+| `src/dynamics.ts` | Valence, emotional inertia and contagion, transition counts |
+| `src/components/Dynamics.tsx` | The emotion-dynamics table, with the context warning |
+| `research/` | Validation of the dynamics measures against human labels, in Python |
+| `tests/` | Vitest tests, including the cross-check against the Python implementation |
 | `src/components/Timeline.tsx` | The timeline chart, drawn with plain SVG |
 | `src/components/SpeakerSummary.tsx` | The per-speaker bars |
 | `src/components/TurnTable.tsx` | The turn-by-turn table |

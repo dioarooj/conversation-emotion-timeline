@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
 import { speakersOf, summariseSpeakers, toCsv } from "./analysis";
+import { Dynamics } from "./components/Dynamics";
 import { Legend } from "./components/Legend";
 import { ModelStatus } from "./components/ModelStatus";
 import { SpeakerSummary } from "./components/SpeakerSummary";
 import { Timeline } from "./components/Timeline";
 import { TurnTable } from "./components/TurnTable";
 import { GITHUB_URL, MODEL_ID } from "./config";
+import { speakerDynamics } from "./dynamics";
+import type { Score } from "./model/types";
 import { useClassifier } from "./model/useClassifier";
 import { SAMPLES } from "./samples";
 import { parseTranscript } from "./transcript/parse";
@@ -29,6 +32,10 @@ export default function App() {
     [analysis, speakers],
   );
   const finished = analysis !== null && analysis.done === analysis.turns.length;
+  const dynamics = useMemo(
+    () => (analysis && finished ? speakerDynamics(speakers, analysis.turns.map((t) => t.speaker), analysis.scores as Score[][]) : []),
+    [analysis, finished, speakers],
+  );
 
   function run() {
     setSelected(null);
@@ -134,6 +141,13 @@ export default function App() {
 
           <h2>Per speaker</h2>
           <SpeakerSummary summaries={summaries} />
+
+          {finished && (
+            <>
+              <h2>Emotion dynamics</h2>
+              <Dynamics rows={dynamics} contextSize={analysis.contextSize} />
+            </>
+          )}
 
           <div className="results-head">
             <h2>Turn by turn</h2>

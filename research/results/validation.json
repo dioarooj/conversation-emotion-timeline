@@ -1,0 +1,340 @@
+{
+  "conversations": 1000,
+  "turns": 7740,
+  "bootstrap": 1000,
+  "dynamics": {
+    "valence_contagion": {
+      "gold": {
+        "r": 0.411,
+        "ci": [
+          0.359,
+          0.459
+        ],
+        "shuffled_mean": 0.31,
+        "within_conversation_r": 0.006,
+        "within_ci": [
+          -0.055,
+          0.068
+        ]
+      },
+      "soft": {
+        "r": 0.455,
+        "ci": [
+          0.424,
+          0.486
+        ],
+        "shuffled_mean": 0.284,
+        "within_conversation_r": 0.107,
+        "within_ci": [
+          0.064,
+          0.145
+        ]
+      },
+      "hard": {
+        "r": 0.355,
+        "ci": [
+          0.321,
+          0.388
+        ],
+        "shuffled_mean": 0.209,
+        "within_conversation_r": 0.053,
+        "within_ci": [
+          0.016,
+          0.09
+        ]
+      }
+    },
+    "valence_inertia": {
+      "gold": {
+        "r": 0.476,
+        "ci": [
+          0.428,
+          0.52
+        ],
+        "shuffled_mean": 0.303,
+        "within_conversation_r": 0.12,
+        "within_ci": [
+          0.067,
+          0.175
+        ]
+      },
+      "soft": {
+        "r": 0.421,
+        "ci": [
+          0.39,
+          0.45
+        ],
+        "shuffled_mean": 0.268,
+        "within_conversation_r": 0.076,
+        "within_ci": [
+          0.042,
+          0.109
+        ]
+      },
+      "hard": {
+        "r": 0.306,
+        "ci": [
+          0.275,
+          0.339
+        ],
+        "shuffled_mean": 0.196,
+        "within_conversation_r": 0.006,
+        "within_ci": [
+          -0.025,
+          0.039
+        ]
+      }
+    },
+    "intensity_contagion": {
+      "gold": {
+        "r": 0.354,
+        "ci": [
+          0.304,
+          0.4
+        ],
+        "shuffled_mean": 0.266,
+        "within_conversation_r": -0.02,
+        "within_ci": [
+          -0.067,
+          0.029
+        ]
+      },
+      "soft": {
+        "r": 0.383,
+        "ci": [
+          0.356,
+          0.414
+        ],
+        "shuffled_mean": 0.245,
+        "within_conversation_r": 0.045,
+        "within_ci": [
+          0.013,
+          0.075
+        ]
+      },
+      "hard": {
+        "r": 0.288,
+        "ci": [
+          0.256,
+          0.32
+        ],
+        "shuffled_mean": 0.175,
+        "within_conversation_r": 0.003,
+        "within_ci": [
+          -0.03,
+          0.036
+        ]
+      }
+    },
+    "intensity_inertia": {
+      "gold": {
+        "r": 0.411,
+        "ci": [
+          0.365,
+          0.456
+        ],
+        "shuffled_mean": 0.259,
+        "within_conversation_r": 0.081,
+        "within_ci": [
+          0.039,
+          0.123
+        ]
+      },
+      "soft": {
+        "r": 0.329,
+        "ci": [
+          0.299,
+          0.359
+        ],
+        "shuffled_mean": 0.235,
+        "within_conversation_r": -0.02,
+        "within_ci": [
+          -0.052,
+          0.008
+        ]
+      },
+      "hard": {
+        "r": 0.223,
+        "ci": [
+          0.191,
+          0.257
+        ],
+        "shuffled_mean": 0.166,
+        "within_conversation_r": -0.069,
+        "within_ci": [
+          -0.099,
+          -0.041
+        ]
+      }
+    }
+  },
+  "reciprocity": {
+    "gold": {
+      "p_emotional_after_emotional": 0.507,
+      "p_emotional_after_neutral": 0.13,
+      "p_same_emotion_after_emotional": 0.446,
+      "n_pairs_after_emotional": 1092
+    },
+    "model": {
+      "p_emotional_after_emotional": 0.523,
+      "p_emotional_after_neutral": 0.222,
+      "p_same_emotion_after_emotional": 0.385,
+      "n_pairs_after_emotional": 1761
+    }
+  },
+  "transitions": {
+    "row_normalised_correlation": 0.965,
+    "rows_used": [
+      "neutral",
+      "anger",
+      "disgust",
+      "joy",
+      "sadness",
+      "surprise"
+    ],
+    "gold_counts": [
+      [
+        4916,
+        79,
+        32,
+        12,
+        447,
+        79,
+        83
+      ],
+      [
+        82,
+        15,
+        0,
+        0,
+        5,
+        1,
+        1
+      ],
+      [
+        36,
+        0,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        15,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        261,
+        4,
+        1,
+        1,
+        455,
+        1,
+        12
+      ],
+      [
+        59,
+        2,
+        0,
+        0,
+        5,
+        8,
+        10
+      ],
+      [
+        85,
+        2,
+        0,
+        1,
+        14,
+        5,
+        1
+      ]
+    ],
+    "predicted_counts": [
+      [
+        3873,
+        42,
+        38,
+        17,
+        657,
+        132,
+        220
+      ],
+      [
+        49,
+        25,
+        1,
+        0,
+        9,
+        7,
+        12
+      ],
+      [
+        40,
+        2,
+        16,
+        2,
+        4,
+        4,
+        7
+      ],
+      [
+        21,
+        2,
+        1,
+        3,
+        0,
+        1,
+        6
+      ],
+      [
+        409,
+        4,
+        3,
+        3,
+        571,
+        9,
+        48
+      ],
+      [
+        113,
+        8,
+        2,
+        1,
+        22,
+        16,
+        6
+      ],
+      [
+        208,
+        12,
+        9,
+        4,
+        44,
+        10,
+        47
+      ]
+    ]
+  },
+  "per_conversation_agreement": {
+    "mean_valence": {
+      "spearman": 0.675,
+      "n": 1000
+    },
+    "mean_intensity": {
+      "spearman": 0.587,
+      "n": 1000
+    },
+    "contagion_conversations_with_10_or_more_turns": {
+      "spearman": 0.428,
+      "n": 176
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "human_labels": {
+    "valence_contagion": 0.006,
+    "valence_inertia": 0.12,
+    "intensity_contagion": -0.02,
+    "intensity_inertia": 0.081
+  },
+  "context_0": {
+    "macro_f1_emotions": 0.357,
+    "valence_contagion": -0.017,
+    "valence_inertia": -0.045,
+    "intensity_contagion": -0.045,
+    "intensity_inertia": -0.052
+  },
+  "context_1": {
+    "macro_f1_emotions": 0.39,
+    "valence_contagion": 0.159,
+    "valence_inertia": -0.026,
+    "intensity_contagion": 0.119,
+    "intensity_inertia": -0.079
+  },
+  "context_2": {
+    "macro_f1_emotions": 0.388,
+    "valence_contagion": 0.193,
+    "valence_inertia": 0.072,
+    "intensity_contagion": 0.143,
+    "intensity_inertia": 0.013
+  }
+}

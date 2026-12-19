@@ -16,6 +16,7 @@ export type Analysis = {
   scores: (Score[] | undefined)[]; // scores[i] belongs to turns[i]; undefined = not done yet
   done: number; // how many turns are finished
   ms?: number; // total time, once finished
+  contextSize: number; // how many previous turns the model saw
 };
 
 export function useClassifier() {
@@ -48,7 +49,7 @@ export function useClassifier() {
   const analyze = useCallback((turns: Turn[], contextSize: number) => {
     if (!worker.current || turns.length === 0) return;
     const id = ++run.current;
-    setAnalysis({ turns, scores: turns.map(() => undefined), done: 0 });
+    setAnalysis({ turns, scores: turns.map(() => undefined), done: 0, contextSize });
     const jobs = turns.map((t, i) => ({ id: i, context: contextFor(turns, i, contextSize), utterance: t.text }));
     worker.current.postMessage({ type: "classify", run: id, jobs });
   }, []);

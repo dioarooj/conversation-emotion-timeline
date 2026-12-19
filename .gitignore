@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# research data (downloaded at run time)
+research/data/
+__pycache__/
+.pytest_cache/

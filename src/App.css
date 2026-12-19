@@ -85,3 +85,8 @@ footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line);
 @media (max-width: 640px) {
   .summary-row { grid-template-columns: 1fr; gap: 4px; }
 }
+
+.dynamics table { border-collapse: collapse; margin-bottom: 8px; }
+.dynamics th, .dynamics td { text-align: left; padding: 6px 14px 6px 0; vertical-align: top; border-bottom: 1px solid #e3e5ea; }
+.dynamics th { font-weight: 600; cursor: help; }
+.warning { background: #fff4e5; border-left: 3px solid #e8590c; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; }
