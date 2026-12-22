@@ -1,0 +1,72 @@
+{
+ "machine": "4 vCPUs (Intel(R) Xeon(R) Processor @ 2.10GHz), Node v22.23.5, SQLite file database, single process",
+ "study": {
+  "sessions": 1000,
+  "turns": 7740
+ },
+ "ingest": {
+  "sessions_per_s": 852,
+  "total_s": 1.17
+ },
+ "dynamics_single_request_ms": 104.7,
+ "pooled_contagion": {
+  "r": 0.4547800534411543,
+  "n": 6740
+ },
+ "endpoints": [
+  {
+   "path": "/api/sessions/500",
+   "connections": 10,
+   "rps": 10728,
+   "p50_ms": 0,
+   "p97_5_ms": 3,
+   "p99_ms": 5,
+   "errors": 0
+  },
+  {
+   "path": "/api/sessions?study=dailydialog-test&participant=dialog-42",
+   "connections": 10,
+   "rps": 8999,
+   "p50_ms": 1,
+   "p97_5_ms": 1,
+   "p99_ms": 7,
+   "errors": 0
+  },
+  {
+   "path": "/api/sessions",
+   "connections": 10,
+   "rps": 2201,
+   "p50_ms": 4,
+   "p97_5_ms": 8,
+   "p99_ms": 9,
+   "errors": 0
+  },
+  {
+   "path": "/api/studies/dailydialog-test/summary",
+   "connections": 10,
+   "rps": 180,
+   "p50_ms": 56,
+   "p97_5_ms": 59,
+   "p99_ms": 61,
+   "errors": 0
+  },
+  {
+   "path": "/api/studies/dailydialog-test/dynamics",
+   "connections": 4,
+   "rps": 33,
+   "p50_ms": 123,
+   "p97_5_ms": 160,
+   "p99_ms": 232,
+   "errors": 0
+  },
+  {
+   "path": "/api/studies/dailydialog-test/export.csv",
+   "connections": 4,
+   "rps": 29,
+   "p50_ms": 138,
+   "p97_5_ms": 163,
+   "p99_ms": 253,
+   "errors": 0
+  }
+ ]
+}

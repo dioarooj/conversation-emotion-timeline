@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test            # web app + study API (downloads the DailyDialog predictions)
+      - run: npm run build
+      - run: npm run server:build
+
+  api-image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f server/Dockerfile -t emotion-timeline-api .
+      - run: docker run -d --name api -p 8787:8787 -e API_TOKEN=ci-token emotion-timeline-api
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do curl -sf localhost:8787/health && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8787/api/sessions?study=x)" = 401
+          S='{"neutral":0.1,"anger":0,"disgust":0,"fear":0.8,"joy":0.1,"sadness":0,"surprise":0}'
+          curl -sf -H 'authorization: Bearer ci-token' -H 'content-type: application/json' \
+            -d "{\"study\":\"ci\",\"participant\":\"P1\",\"turns\":[{\"speaker\":\"A\",\"scores\":$S}]}" \
+            localhost:8787/api/sessions
+          curl -sf -H 'authorization: Bearer ci-token' localhost:8787/api/studies/ci/summary | grep -q '"share_fear":1'
+      - if: always()
+        run: docker logs api

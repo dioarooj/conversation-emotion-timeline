@@ -27,3 +27,9 @@ dist-ssr
 research/data/
 __pycache__/
 .pytest_cache/
+
+# study API
+dist-server/
+*.db
+*.db-shm
+*.db-wal

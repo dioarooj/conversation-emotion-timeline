@@ -1,0 +1,6 @@
+node_modules
+dist
+dist-server
+research
+public
+*.db

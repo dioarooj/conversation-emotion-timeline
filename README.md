@@ -67,10 +67,59 @@ What came out:
   Spearman 0.68, but contagion from a single session of 10 or more turns only at 0.43. Compare
   conditions over many sessions, not single values.
 
+## Study API: many sessions in one database
+
+The app analyses one transcript at a time, but a study has many participants, sessions and
+conditions. `server/` is a small Node.js + TypeScript backend (Fastify, SQLite through Node's
+built-in `node:sqlite`) that stores the per-turn predictions of every session and answers
+study-level questions with SQL and the same `src/dynamics.ts` code the app uses.
+
+```bash
+npm run server                        # http://127.0.0.1:8787, data in study.db
+API_TOKEN=change-me npm run server    # require "Authorization: Bearer change-me"
+npm run server:seed -- demo.db        # load 1,000 DailyDialog conversations as a demo study
+docker build -f server/Dockerfile -t emotion-timeline-api .   # or run it as a container
+```
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/sessions` | Store a session: study, participant, optional condition, and per-turn speaker and emotion probabilities. The request is validated (all seven probabilities between 0 and 1, no unknown fields). |
+| `GET /api/sessions?study=&participant=&condition=` | List sessions |
+| `GET /api/sessions/:id`, `DELETE /api/sessions/:id` | One session with its turns; delete it and its turns |
+| `GET /api/studies/:study/summary` | Per condition and speaker: sessions, turns, share of each top emotion, mean intensity and valence (one SQL `GROUP BY`) |
+| `GET /api/studies/:study/dynamics?condition=` | Inertia and contagion pooled over sessions, overall and per speaker. Pairs never cross from one session into the next. |
+| `GET /api/studies/:study/export.csv` | One row per turn, ready for R or pandas |
+
+**Privacy by default.** The transcript text is **not** stored unless a request sets `storeText: true`;
+the database then holds only speakers, timestamps and emotion probabilities. Deleting a session
+removes its turns too (foreign key with `ON DELETE CASCADE`).
+
+**Checked against the research code.** The tests load the 1,000 DailyDialog test conversations
+through the API and compare the study-level result with `research/validate.py`: the pooled contagion
+is 0.455 over 6,740 cross-speaker pairs, the same value to three decimals, and no pair crosses a
+session boundary.
+
+**Speed** (`npm run server:bench`, measured in a 4-vCPU cloud container, single Node process, SQLite
+file, 1,000 sessions and 7,740 turns stored; results in `server/results/bench.json`):
+
+| Request | Requests/s | p50 | p99 |
+|---|---|---|---|
+| Store one conversation (`POST`, 10 connections) | 2,201 | 4 ms | 9 ms |
+| Read one session | 10,728 | <1 ms | 5 ms |
+| List one participant's sessions | 8,999 | 1 ms | 7 ms |
+| Study summary over all 7,740 turns | 180 | 56 ms | 61 ms |
+| Pooled dynamics over all sessions | 33 | 123 ms | 232 ms |
+| CSV export of the whole study | 29 | 138 ms | 253 ms |
+
+Loading all 1,000 conversations one request at a time took 1.2 s (852 sessions/s).
+
+GitHub Actions runs lint, type checks, all tests and both builds on every push, then builds the API
+image and smoke-tests the running container (health check, token check, store and summarise a session).
+
 ## Tests
 
 ```bash
-npm test                           # TypeScript (Vitest)
+npm test                           # TypeScript (Vitest): app and study API
 cd research && python -m pytest    # Python
 ```
 
@@ -107,8 +156,12 @@ static Hugging Face Space.
 | `src/components/SpeakerSummary.tsx` | The per-speaker bars |
 | `src/components/TurnTable.tsx` | The turn-by-turn table |
 | `src/samples/index.ts` | Two made-up example transcripts |
+| `server/src/app.ts` | Study API: routes, request validation, pooled dynamics, CSV export |
+| `server/src/db.ts`, `server/src/schema.sql` | SQLite schema and queries |
+| `server/src/seed.ts` | Loads the DailyDialog predictions as a demo study |
+| `server/test/`, `server/bench/` | API tests and the load test |
 
-Built with React, TypeScript, Vite and Transformers.js.
+Built with React, TypeScript, Vite and Transformers.js; the study API with Fastify and SQLite.
 
 ## License
 
