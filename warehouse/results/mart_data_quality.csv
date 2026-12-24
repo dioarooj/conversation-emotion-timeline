@@ -1,0 +1,4 @@
+split,dialogues,turns,duplicates_within_split,also_in_train,quarantined
+train,11118,87170,603,,0
+validation,1000,8069,5,77,0
+test,1000,7740,4,106,0

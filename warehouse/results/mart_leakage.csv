@@ -1,0 +1,3 @@
+in_train,dialogues,turns,accuracy,macro_f1_emotions
+false,894,6983,0.78963196334,0.375162471326
+true,106,757,0.763540290621,0.357303227964

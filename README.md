@@ -116,11 +116,76 @@ Loading all 1,000 conversations one request at a time took 1.2 s (852 sessions/s
 GitHub Actions runs lint, type checks, all tests and both builds on every push, then builds the API
 image and smoke-tests the running container (health check, token check, store and summarise a session).
 
+## Data pipeline: a DuckDB warehouse for the dialogue corpus
+
+The research numbers above come from Python scripts that each read the raw files on their own.
+[`warehouse/`](warehouse/) turns that into one reproducible SQL pipeline: the whole DailyDialog release
+(13,118 conversations, 102,979 turns, emotion and dialogue-act labels) plus the app model's predictions
+on the test split go through extract, load, transform and data tests, and the analysis tables come out
+of SQL.
+
+```
+pinned files (SHA-256) ─▶ raw.* ─▶ stg_dialogues ─┬─▶ quarantine_dialogues
+                                                  ├─▶ stg_turns (quarantined conversations left out)
+                                                  └─▶ int_split_overlap
+                          raw.predictions ─▶ stg_predictions
+stg_turns + stg_predictions + int_split_overlap ─▶ int_turns_scored
+marts: mart_data_quality · mart_label_distribution · mart_transitions · mart_dynamics · mart_leakage
+```
+
+- **Extract.** Every source file is downloaded from a pinned commit and checked against its SHA-256
+  hash, so the build cannot silently pick up a changed file.
+- **Transform.** Each model is a plain `.sql` file that names its inputs with `{{ ref('model') }}`.
+  A small runner ([`pipeline.py`](warehouse/pipeline.py)) reads those references, builds the models in
+  dependency order and refuses cycles or unknown references. Turns are split and labelled with DuckDB
+  list functions; contagion and inertia use window functions (`lag` over each conversation and speaker)
+  and `corr`.
+- **Quarantine.** A conversation whose number of turns does not match its labels is moved to
+  `quarantine_dialogues` with a reason instead of being silently misaligned. The current release has none.
+- **Data tests.** 19 tests in [`tests.yml`](warehouse/tests.yml): uniqueness, missing values, accepted
+  labels, probabilities summing to 1, row counts that must match, and that every prediction's text and
+  gold label agree with the release. A failing `error` test stops the build; a `warn` test is reported.
+- **Reproducible.** Two builds from the same files give identical tables (checked by fingerprints). That
+  needed one fix: DuckDB aggregates in parallel, so a correlation could differ in its last bits between
+  runs. The marts round those values to 12 decimals.
+
+What it found:
+
+| split | conversations | turns | exact duplicates inside the split | also in the training split |
+|---|---:|---:|---:|---:|
+| train | 11,118 | 87,170 | 603 | |
+| validation | 1,000 | 8,069 | 5 | **77** |
+| test | 1,000 | 7,740 | 4 | **106** |
+
+- **10.6% of the DailyDialog test conversations also appear, word for word, in the training split**
+  (7.7% of validation). The pipeline flags this as a warning on every build. For the model in this app it
+  does not inflate the score: emotions-only macro-F1 is 0.357 on the 106 repeated conversations and 0.375
+  on the other 894 (difference 95% CI [-0.149, 0.071], bootstrap over conversations). Results reported
+  on this test set by other work may still be affected.
+- **The SQL marts reproduce the Python research code exactly.** All 24 contagion and inertia values
+  (valence and intensity, gold labels, model probabilities and top labels, pooled and within-conversation)
+  match `research/results/validation.json` to the third decimal, and the tests check the SQL against the
+  Python functions on synthetic data to 1e-6.
+- **Fast enough to rerun on every commit.** The full build takes 1.2 s in a 4-vCPU cloud container
+  (no GPU): load 0.12 s, all eleven SQL models 0.66 s, data tests 0.03 s. The twelve dynamics measures
+  take 25 ms in SQL and 120 ms with the Python research code ([`analysis.json`](warehouse/results/analysis.json)).
+
+```bash
+pip install -r warehouse/requirements.txt
+python -m warehouse.pipeline       # downloads the pinned files, builds warehouse/build/warehouse.duckdb
+python -m warehouse.analysis       # leakage bootstrap, agreement with research/, timing
+python -m pytest warehouse         # 7 tests on synthetic files, no downloads
+```
+
+The marts are exported to [`warehouse/results/`](warehouse/results/) as CSV, together with the build
+report (row counts, timings, every test result).
+
 ## Tests
 
 ```bash
 npm test                           # TypeScript (Vitest): app and study API
 cd research && python -m pytest    # Python
+python -m pytest warehouse         # SQL pipeline
 ```
 
 Both implementations of the dynamics measures are checked against the same fixture
@@ -160,8 +225,10 @@ static Hugging Face Space.
 | `server/src/db.ts`, `server/src/schema.sql` | SQLite schema and queries |
 | `server/src/seed.ts` | Loads the DailyDialog predictions as a demo study |
 | `server/test/`, `server/bench/` | API tests and the load test |
+| `warehouse/models/*.sql` | The SQL models of the DuckDB warehouse |
+| `warehouse/pipeline.py`, `warehouse/tests.yml` | Pipeline runner (dependency order, data tests, exports) and the data tests |
 
-Built with React, TypeScript, Vite and Transformers.js; the study API with Fastify and SQLite.
+Built with React, TypeScript, Vite and Transformers.js; the study API with Fastify and SQLite; the data pipeline with DuckDB.
 
 ## License
 

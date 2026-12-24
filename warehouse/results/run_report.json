@@ -1,0 +1,202 @@
+{
+  "raw_rows": {
+    "dd_text": 13118,
+    "dd_emotion": 13118,
+    "dd_act": 13118,
+    "predictions": 7740
+  },
+  "build_order": [
+    "stg_dialogues",
+    "stg_predictions",
+    "int_split_overlap",
+    "quarantine_dialogues",
+    "stg_turns",
+    "int_turns_scored",
+    "mart_data_quality",
+    "mart_label_distribution",
+    "mart_dynamics",
+    "mart_leakage",
+    "mart_transitions"
+  ],
+  "model_rows": {
+    "stg_dialogues": 13118,
+    "stg_predictions": 7740,
+    "int_split_overlap": 2000,
+    "quarantine_dialogues": 0,
+    "stg_turns": 102979,
+    "int_turns_scored": 7740,
+    "mart_data_quality": 3,
+    "mart_label_distribution": 21,
+    "mart_dynamics": 12,
+    "mart_leakage": 2,
+    "mart_transitions": 306
+  },
+  "model_seconds": {
+    "stg_dialogues": 0.2811,
+    "stg_predictions": 0.1668,
+    "int_split_overlap": 0.0049,
+    "quarantine_dialogues": 0.0079,
+    "stg_turns": 0.0871,
+    "int_turns_scored": 0.0189,
+    "mart_data_quality": 0.0084,
+    "mart_label_distribution": 0.0063,
+    "mart_dynamics": 0.0245,
+    "mart_leakage": 0.0056,
+    "mart_transitions": 0.0419
+  },
+  "timings_s": {
+    "extract_s": 0.01,
+    "load_s": 0.119,
+    "transform_s": 0.653,
+    "test_s": 0.03
+  },
+  "tests": [
+    {
+      "model": "stg_dialogues",
+      "test": "unique(dialog_key)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_dialogues",
+      "test": "not_null(turns)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_dialogues",
+      "test": "not_null(content_hash)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "quarantine_dialogues",
+      "test": "row_count <= 0",
+      "severity": "warn",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_turns",
+      "test": "unique(dialog_key, turn)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_turns",
+      "test": "not_null(text)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_turns",
+      "test": "not_null(emotion)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_turns",
+      "test": "not_null(act)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_turns",
+      "test": "not_null(speaker)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_turns",
+      "test": "accepted_values(emotion)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_turns",
+      "test": "accepted_values(act)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_predictions",
+      "test": "unique(dialog_no, turn)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_predictions",
+      "test": "accepted_values(pred)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "stg_predictions",
+      "test": "expression(abs(p_neutral + p_anger + p_disgust + p_fear + p_joy + p_sadness + p_surprise - 1) < 0.001)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "int_turns_scored",
+      "test": "expression(gold = gold_in_file)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "int_turns_scored",
+      "test": "row_count = stg_predictions",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "int_turns_scored",
+      "test": "prediction text matches the release text",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    },
+    {
+      "model": "int_split_overlap",
+      "test": "no test or validation dialogue also in train",
+      "severity": "warn",
+      "failing_rows": 183,
+      "status": "warn"
+    },
+    {
+      "model": "mart_dynamics",
+      "test": "expression(r between -1 and 1 and within_r between -1 and 1)",
+      "severity": "error",
+      "failing_rows": 0,
+      "status": "pass"
+    }
+  ],
+  "fingerprints": {
+    "stg_dialogues": "c97c2bb6168d26a438455270e8dd7c19",
+    "stg_predictions": "a48d9be1a8b75d067e75f1b21ea7a1df",
+    "int_split_overlap": "04172cddc74d1ed8602afa2ce057ae42",
+    "quarantine_dialogues": "d41d8cd98f00b204e9800998ecf8427e",
+    "stg_turns": "731857d20835577a94fa77b7048892b4",
+    "int_turns_scored": "8aa774d2e323ec1e3047448153e5d3e5",
+    "mart_data_quality": "db5108109d52ad9c88164ea0a2d7b2f7",
+    "mart_label_distribution": "6d379fc439ba63c7d121e44ee9e333a3",
+    "mart_dynamics": "4645b64d97cd0adf7a97c3ab98fd3987",
+    "mart_leakage": "4e907addb3fac6e725a393d8cb6895eb",
+    "mart_transitions": "047913437b8c704e5501e971dcf67de0"
+  },
+  "total_s": 1.19
+}

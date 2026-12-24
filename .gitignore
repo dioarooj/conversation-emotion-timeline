@@ -33,3 +33,7 @@ dist-server/
 *.db
 *.db-shm
 *.db-wal
+
+# DuckDB warehouse (downloaded and built at run time)
+warehouse/data/
+warehouse/build/

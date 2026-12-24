@@ -1,0 +1,32 @@
+# Data tests, run after every build. "error" stops the pipeline; "warn" is reported.
+# Each test is compiled to a query that returns the failing rows.
+- model: stg_dialogues
+  unique: [dialog_key]
+  not_null: [turns, content_hash]
+- model: quarantine_dialogues
+  row_count_max: 0
+  severity: warn
+- model: stg_turns
+  unique: [[dialog_key, turn]]
+  not_null: [text, emotion, act, speaker]
+  accepted_values:
+    emotion: [neutral, anger, disgust, fear, joy, sadness, surprise]
+    act: [inform, question, directive, commissive]
+- model: stg_predictions
+  unique: [[dialog_no, turn]]
+  expression: "abs(p_neutral + p_anger + p_disgust + p_fear + p_joy + p_sadness + p_surprise - 1) < 0.001"
+  accepted_values:
+    pred: [neutral, anger, disgust, fear, joy, sadness, surprise]
+- model: int_turns_scored
+  # every prediction row must find its turn, and the file must agree with the release
+  row_count_equals: stg_predictions
+  expression: "gold = gold_in_file"
+- model: int_turns_scored
+  name: prediction text matches the release text
+  expression: "text = text_in_file"
+- model: int_split_overlap
+  name: no test or validation dialogue also in train
+  expression: "not in_train"
+  severity: warn
+- model: mart_dynamics
+  expression: "r between -1 and 1 and within_r between -1 and 1"

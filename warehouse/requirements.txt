@@ -1,0 +1,9 @@
+duckdb>=1.3
+pandas>=2.0
+numpy>=1.26
+pyyaml>=6.0
+pytest>=8.0
+# warehouse.analysis compares with the research code, which needs these
+scipy>=1.11
+matplotlib>=3.8
+requests>=2.31

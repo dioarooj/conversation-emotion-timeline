@@ -1,0 +1,22 @@
+{
+  "leakage": {
+    "leaked_dialogues": 106,
+    "clean_dialogues": 894,
+    "macro_f1_leaked": 0.3573,
+    "macro_f1_clean": 0.3752,
+    "macro_f1_all": 0.38,
+    "difference_95ci": [
+      -0.1491,
+      0.0709
+    ]
+  },
+  "agreement_with_research": {
+    "values_compared": 24,
+    "max_abs_difference_at_3_decimals": 0.0
+  },
+  "speed": {
+    "sql_ms_median": 24.7,
+    "python_ms_median": 120.0,
+    "repeats": 5
+  }
+}
