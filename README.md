@@ -174,18 +174,55 @@ What it found:
 pip install -r warehouse/requirements.txt
 python -m warehouse.pipeline       # downloads the pinned files, builds warehouse/build/warehouse.duckdb
 python -m warehouse.analysis       # leakage bootstrap, agreement with research/, timing
-python -m pytest warehouse         # 7 tests on synthetic files, no downloads
+python -m pytest warehouse         # 17 tests on synthetic files, no downloads
 ```
 
 The marts are exported to [`warehouse/results/`](warehouse/results/) as CSV, together with the build
 report (row counts, timings, every test result).
+
+### Analytics dashboard
+
+[`warehouse/dashboard.py`](warehouse/dashboard.py) is a Streamlit dashboard on top of the warehouse, for
+looking at the model and the corpus without writing SQL. Every number on it is defined once, as SQL, in
+[`warehouse/metrics.py`](warehouse/metrics.py); the tests check each of those queries against a plain
+Python computation, and run the app headless to click through its filters.
+
+![The analytics dashboard](warehouse/results/dashboard.png)
+
+- **Filter** by all test dialogues, only the ones not seen in training, or only the 106 that are.
+- **Model quality:** KPI tiles, precision/recall/F1 per emotion, a confusion matrix, a calibration
+  curve with expected calibration error, and a threshold slider ("keep an emotion only when its
+  probability is at least t").
+- **Conversations:** pick any test conversation (or sort by worst accuracy) and see gold and model
+  valence turn by turn next to the text.
+- **Emotion dynamics** from `mart_dynamics`, label distribution per split, and **data quality**: the
+  result of every data test from the last build.
+
+What the dashboard showed (numbers in [`dashboard_metrics.json`](warehouse/results/dashboard_metrics.json)):
+
+- **The model over-calls emotions.** It labels 28.8% of test turns as emotional; the annotators labelled
+  18.3%. Surprise is predicted 373 times for 116 real cases (precision 0.24, recall 0.76); 671 neutral
+  turns are called joy.
+- **It is fairly well calibrated** (expected calibration error 0.050) but somewhat overconfident in the
+  middle range: turns with 55-75% confidence are right 50-66% of the time.
+- **A stricter threshold looks better than it is.** Keeping an emotion only above p = 0.7 brings the
+  emotional share to 19.0% and macro-F1 from 0.380 to 0.398 on the test set. But that threshold was picked
+  on the test set. Picking it on half of the conversations and scoring the other half (40 random
+  halvings) gives an average gain of only +0.007 (95% of halvings between -0.033 and +0.029). The share
+  of emotional turns is fixable with a threshold; the emotion scores mostly are not.
+
+```bash
+python -m warehouse.pipeline        # build the warehouse first
+streamlit run warehouse/dashboard.py
+python -m warehouse.metrics         # writes results/dashboard_metrics.json
+```
 
 ## Tests
 
 ```bash
 npm test                           # TypeScript (Vitest): app and study API
 cd research && python -m pytest    # Python
-python -m pytest warehouse         # SQL pipeline
+python -m pytest warehouse         # SQL pipeline and dashboard
 ```
 
 Both implementations of the dynamics measures are checked against the same fixture
@@ -227,6 +264,7 @@ static Hugging Face Space.
 | `server/test/`, `server/bench/` | API tests and the load test |
 | `warehouse/models/*.sql` | The SQL models of the DuckDB warehouse |
 | `warehouse/pipeline.py`, `warehouse/tests.yml` | Pipeline runner (dependency order, data tests, exports) and the data tests |
+| `warehouse/metrics.py`, `warehouse/dashboard.py` | Metric definitions in SQL and the Streamlit dashboard that shows them |
 
 Built with React, TypeScript, Vite and Transformers.js; the study API with Fastify and SQLite; the data pipeline with DuckDB.
 

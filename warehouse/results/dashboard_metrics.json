@@ -1,0 +1,128 @@
+{
+  "all": {
+    "dialogues": 1000.0,
+    "turns": 7740.0,
+    "accuracy": 0.7871,
+    "macro_f1_emotions": 0.38,
+    "gold_emotional_share": 0.1833,
+    "pred_emotional_share": 0.2881,
+    "expected_calibration_error": 0.0496,
+    "best_threshold_on_test": {
+      "threshold": 0.7,
+      "macro_f1_emotions": 0.3984,
+      "pred_emotional_share": 0.1897,
+      "accuracy": 0.8318
+    },
+    "threshold_cross_validated": {
+      "mean_gain": 0.0068,
+      "gain_95_range": [
+        -0.0333,
+        0.0287
+      ],
+      "share_positive": 0.775,
+      "median_threshold": 0.7,
+      "splits": 40
+    }
+  },
+  "clean": {
+    "dialogues": 894.0,
+    "turns": 6983.0,
+    "accuracy": 0.7896,
+    "macro_f1_emotions": 0.3752,
+    "gold_emotional_share": 0.1789,
+    "pred_emotional_share": 0.2827,
+    "expected_calibration_error": 0.0485,
+    "best_threshold_on_test": {
+      "threshold": 0.7,
+      "macro_f1_emotions": 0.3884,
+      "pred_emotional_share": 0.1844,
+      "accuracy": 0.834
+    },
+    "threshold_cross_validated": {
+      "mean_gain": 0.0012,
+      "gain_95_range": [
+        -0.029,
+        0.0234
+      ],
+      "share_positive": 0.675,
+      "median_threshold": 0.6,
+      "splits": 40
+    }
+  },
+  "leaked": {
+    "dialogues": 106.0,
+    "turns": 757.0,
+    "accuracy": 0.7635,
+    "macro_f1_emotions": 0.3573,
+    "gold_emotional_share": 0.2246,
+    "pred_emotional_share": 0.3382,
+    "expected_calibration_error": 0.0617,
+    "best_threshold_on_test": {
+      "threshold": 0.7,
+      "macro_f1_emotions": 0.3957,
+      "pred_emotional_share": 0.2378,
+      "accuracy": 0.8111
+    },
+    "threshold_cross_validated": {
+      "mean_gain": -0.0141,
+      "gain_95_range": [
+        -0.2496,
+        0.0355
+      ],
+      "share_positive": 0.65,
+      "median_threshold": 0.7,
+      "splits": 40
+    }
+  },
+  "per_emotion_all": {
+    "neutral": {
+      "support": 6321,
+      "predicted": 5510,
+      "precision": 0.9358,
+      "recall": 0.8157,
+      "f1": 0.8716
+    },
+    "anger": {
+      "support": 118,
+      "predicted": 121,
+      "precision": 0.3471,
+      "recall": 0.3559,
+      "f1": 0.3515
+    },
+    "disgust": {
+      "support": 47,
+      "predicted": 84,
+      "precision": 0.2619,
+      "recall": 0.4681,
+      "f1": 0.3359
+    },
+    "fear": {
+      "support": 17,
+      "predicted": 36,
+      "precision": 0.25,
+      "recall": 0.5294,
+      "f1": 0.3396
+    },
+    "joy": {
+      "support": 1019,
+      "predicted": 1418,
+      "precision": 0.5155,
+      "recall": 0.7174,
+      "f1": 0.5999
+    },
+    "sadness": {
+      "support": 102,
+      "predicted": 198,
+      "precision": 0.2222,
+      "recall": 0.4314,
+      "f1": 0.2933
+    },
+    "surprise": {
+      "support": 116,
+      "predicted": 373,
+      "precision": 0.2359,
+      "recall": 0.7586,
+      "f1": 0.3599
+    }
+  }
+}

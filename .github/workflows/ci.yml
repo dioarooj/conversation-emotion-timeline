@@ -37,6 +37,21 @@ jobs:
         run: python -m warehouse.pipeline
       - name: Compare with the research code
         run: python -m warehouse.analysis
+      - name: Dashboard numbers match the committed ones
+        run: |
+          python -m warehouse.metrics > /dev/null
+          git diff --exit-code warehouse/results/dashboard_metrics.json
+      - name: Dashboard runs on the real build
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file("warehouse/dashboard.py", default_timeout=120).run()
+          assert not at.exception, at.exception
+          for s in ("clean", "leaked"):
+              at.segmented_control(key="subset").set_value(s).run()
+              assert not at.exception, at.exception
+          print({x.label: x.value for x in at.metric})
+          PY
 
   api-image:
     needs: test
