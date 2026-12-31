@@ -1,7 +1,7 @@
 {
   "clean": {
     "run_state": "success",
-    "seconds": 8.3,
+    "seconds": 9.25,
     "tasks": {
       "build__int_split_overlap": "success",
       "build__int_turns_scored": "success",
@@ -32,7 +32,7 @@
   },
   "fault_hash_checked": {
     "run_state": "failed",
-    "seconds": 36.79,
+    "seconds": 36.82,
     "tasks": {
       "build__int_split_overlap": "upstream_failed",
       "build__int_turns_scored": "upstream_failed",
@@ -64,7 +64,7 @@
   },
   "fault": {
     "run_state": "failed",
-    "seconds": 2.46,
+    "seconds": 2.41,
     "tasks": {
       "build__int_split_overlap": "success",
       "build__int_turns_scored": "upstream_failed",

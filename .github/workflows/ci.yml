@@ -73,7 +73,10 @@ jobs:
         env:
           AIRFLOW_HOME: /tmp/airflow
           AIRFLOW__CORE__LOAD_EXAMPLES: "False"
-        run: python -m warehouse.dags.drill > drill.log 2>&1 || (tail -80 drill.log; exit 1)
+          AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/warehouse/dags
+        run: |
+          airflow dags reserialize
+          python -m warehouse.dags.drill > drill.log 2>&1 || (tail -80 drill.log; exit 1)
 
   api-image:
     needs: test

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,6 +44,18 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _download(url: str, path: Path, attempts: int = 5) -> None:
+    """Download with backoff: raw.githubusercontent.com answers 429 when several CI jobs fetch at once."""
+    for i in range(attempts):
+        try:
+            urllib.request.urlretrieve(url, path)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503) or i == attempts - 1:
+                raise
+            time.sleep(5 * 2 ** i)
+
+
 def fetch(raw_dir: Path, verify: bool = True) -> dict[str, Path]:
     """Download missing files into raw_dir and check every file's hash."""
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -49,7 +63,7 @@ def fetch(raw_dir: Path, verify: bool = True) -> dict[str, Path]:
     for s in sources():
         p = raw_dir / s.name
         if not p.exists():
-            urllib.request.urlretrieve(s.url, p)
+            _download(s.url, p)
         if verify and sha256(p) != SHA256[s.name]:
             raise ValueError(f"{p} does not match its pinned SHA-256")
         paths[s.name] = p

@@ -201,14 +201,14 @@ A fault drill ([`drill.py`](warehouse/dags/drill.py), results in
 
 | run | outcome | tasks |
 |---|---|---|
-| clean data | success, 8.3 s | 22 succeeded; all 11 tables identical (by fingerprint) to the plain pipeline's |
+| clean data | success, 9.3 s | 22 succeeded; all 11 tables identical (by fingerprint) to the plain pipeline's |
 | one prediction row changed, hashes checked | `extract` refuses the file after 3 retries | nothing built |
 | same row, hash check off (a source meant to change) | `check__stg_predictions` fails | 13 succeeded, 8 skipped as `upstream_failed` |
 
 In the third run the label distribution, data-quality and quarantine tables still build, while every
 table that uses the predictions (`int_turns_scored`, dynamics, leakage, transitions) is held back.
 The one-shot `pipeline.py` runs all models first and its tests at the end, so there the faulty row is
-already in every mart when the build fails. The DAG costs time: 8.3 s against 1.2 s for the one-shot
+already in every mart when the build fails. The DAG costs time: 9.3 s against 1.2 s for the one-shot
 build, mostly Airflow's per-task overhead.
 
 ```bash
