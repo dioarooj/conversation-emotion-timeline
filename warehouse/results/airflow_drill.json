@@ -1,0 +1,98 @@
+{
+  "clean": {
+    "run_state": "success",
+    "seconds": 8.3,
+    "tasks": {
+      "build__int_split_overlap": "success",
+      "build__int_turns_scored": "success",
+      "build__mart_data_quality": "success",
+      "build__mart_dynamics": "success",
+      "build__mart_label_distribution": "success",
+      "build__mart_leakage": "success",
+      "build__mart_transitions": "success",
+      "build__quarantine_dialogues": "success",
+      "build__stg_dialogues": "success",
+      "build__stg_predictions": "success",
+      "build__stg_turns": "success",
+      "check__int_split_overlap": "success",
+      "check__int_turns_scored": "success",
+      "check__mart_dynamics": "success",
+      "check__quarantine_dialogues": "success",
+      "check__stg_dialogues": "success",
+      "check__stg_predictions": "success",
+      "check__stg_turns": "success",
+      "export": "success",
+      "extract": "success",
+      "fingerprint": "success",
+      "load": "success"
+    },
+    "counts": {
+      "success": 22
+    }
+  },
+  "fault_hash_checked": {
+    "run_state": "failed",
+    "seconds": 36.79,
+    "tasks": {
+      "build__int_split_overlap": "upstream_failed",
+      "build__int_turns_scored": "upstream_failed",
+      "build__mart_data_quality": "upstream_failed",
+      "build__mart_dynamics": "upstream_failed",
+      "build__mart_label_distribution": "upstream_failed",
+      "build__mart_leakage": "upstream_failed",
+      "build__mart_transitions": "upstream_failed",
+      "build__quarantine_dialogues": "upstream_failed",
+      "build__stg_dialogues": "upstream_failed",
+      "build__stg_predictions": "upstream_failed",
+      "build__stg_turns": "upstream_failed",
+      "check__int_split_overlap": "upstream_failed",
+      "check__int_turns_scored": "upstream_failed",
+      "check__mart_dynamics": "upstream_failed",
+      "check__quarantine_dialogues": "upstream_failed",
+      "check__stg_dialogues": "upstream_failed",
+      "check__stg_predictions": "upstream_failed",
+      "check__stg_turns": "upstream_failed",
+      "export": "upstream_failed",
+      "extract": "failed",
+      "fingerprint": "upstream_failed",
+      "load": "upstream_failed"
+    },
+    "counts": {
+      "upstream_failed": 21,
+      "failed": 1
+    }
+  },
+  "fault": {
+    "run_state": "failed",
+    "seconds": 2.46,
+    "tasks": {
+      "build__int_split_overlap": "success",
+      "build__int_turns_scored": "upstream_failed",
+      "build__mart_data_quality": "success",
+      "build__mart_dynamics": "upstream_failed",
+      "build__mart_label_distribution": "success",
+      "build__mart_leakage": "upstream_failed",
+      "build__mart_transitions": "upstream_failed",
+      "build__quarantine_dialogues": "success",
+      "build__stg_dialogues": "success",
+      "build__stg_predictions": "success",
+      "build__stg_turns": "success",
+      "check__int_split_overlap": "success",
+      "check__int_turns_scored": "upstream_failed",
+      "check__mart_dynamics": "upstream_failed",
+      "check__quarantine_dialogues": "success",
+      "check__stg_dialogues": "success",
+      "check__stg_predictions": "failed",
+      "check__stg_turns": "success",
+      "export": "upstream_failed",
+      "extract": "success",
+      "fingerprint": "upstream_failed",
+      "load": "success"
+    },
+    "counts": {
+      "success": 13,
+      "upstream_failed": 8,
+      "failed": 1
+    }
+  }
+}

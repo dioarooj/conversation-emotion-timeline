@@ -174,11 +174,49 @@ What it found:
 pip install -r warehouse/requirements.txt
 python -m warehouse.pipeline       # downloads the pinned files, builds warehouse/build/warehouse.duckdb
 python -m warehouse.analysis       # leakage bootstrap, agreement with research/, timing
-python -m pytest warehouse         # 17 tests on synthetic files, no downloads
+python -m pytest warehouse         # 21 tests on synthetic files, no downloads
 ```
 
 The marts are exported to [`warehouse/results/`](warehouse/results/) as CSV, together with the build
 report (row counts, timings, every test result).
+
+### Orchestration with Airflow
+
+[`warehouse/dags/warehouse_dag.py`](warehouse/dags/warehouse_dag.py) runs the same build as an Airflow
+DAG (Airflow 3.4). The task graph is generated from the SQL files: one task per model, wired by its
+`{{ ref() }}` dependencies. A model with data tests gets a `check__` task right after it, and every model
+that uses it waits for that check. So bad data stops where it is found, and parts of the warehouse that
+don't depend on it still build. The steps live in [`steps.py`](warehouse/steps.py) and run without
+Airflow too. The tests check that the step-by-step build gives the same tables as `pipeline.py` and
+that the DAG has the same edges as the SQL graph.
+
+```
+extract (3 retries) ─▶ load ─▶ build__stg_dialogues ─▶ check__stg_dialogues ─▶ build__quarantine_dialogues ─▶ …
+                            └▶ build__stg_predictions ─▶ check__stg_predictions ─▶ build__int_turns_scored ─▶ …
+… ─▶ export (CSV marts) ─▶ fingerprint
+```
+
+A fault drill ([`drill.py`](warehouse/dags/drill.py), results in
+[`airflow_drill.json`](warehouse/results/airflow_drill.json), CPU) runs the DAG three times:
+
+| run | outcome | tasks |
+|---|---|---|
+| clean data | success, 8.3 s | 22 succeeded; all 11 tables identical (by fingerprint) to the plain pipeline's |
+| one prediction row changed, hashes checked | `extract` refuses the file after 3 retries | nothing built |
+| same row, hash check off (a source meant to change) | `check__stg_predictions` fails | 13 succeeded, 8 skipped as `upstream_failed` |
+
+In the third run the label distribution, data-quality and quarantine tables still build, while every
+table that uses the predictions (`int_turns_scored`, dynamics, leakage, transitions) is held back.
+The one-shot `pipeline.py` runs all models first and its tests at the end, so there the faulty row is
+already in every mart when the build fails. The DAG costs time: 8.3 s against 1.2 s for the one-shot
+build, mostly Airflow's per-task overhead.
+
+```bash
+pip install "apache-airflow==3.4.1"
+export AIRFLOW_HOME=/tmp/airflow AIRFLOW__CORE__DAGS_FOLDER=$PWD/warehouse/dags
+airflow db migrate && airflow dags test emotion_warehouse
+python -m warehouse.dags.drill        # the three runs above
+```
 
 ### Analytics dashboard
 
@@ -264,6 +302,7 @@ static Hugging Face Space.
 | `server/test/`, `server/bench/` | API tests and the load test |
 | `warehouse/models/*.sql` | The SQL models of the DuckDB warehouse |
 | `warehouse/pipeline.py`, `warehouse/tests.yml` | Pipeline runner (dependency order, data tests, exports) and the data tests |
+| `warehouse/steps.py`, `warehouse/dags/` | Build steps and the Airflow DAG generated from the SQL graph, with a fault drill |
 | `warehouse/metrics.py`, `warehouse/dashboard.py` | Metric definitions in SQL and the Streamlit dashboard that shows them |
 
 Built with React, TypeScript, Vite and Transformers.js; the study API with Fastify and SQLite; the data pipeline with DuckDB.
