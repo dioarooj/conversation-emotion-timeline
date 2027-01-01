@@ -32,6 +32,8 @@ jobs:
           cache: pip
           cache-dependency-path: warehouse/requirements.txt
       - run: pip install -r warehouse/requirements.txt
+      - name: LibreOffice, to recalculate the Excel report's formulas in the tests
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui
       - run: python -m pytest -q warehouse
       - name: Build the warehouse from the pinned sources and run the data tests
         run: python -m warehouse.pipeline
@@ -41,6 +43,17 @@ jobs:
         run: |
           python -m warehouse.metrics > /dev/null
           git diff --exit-code warehouse/results/dashboard_metrics.json
+      - name: Excel report on the real build, formulas checked against the SQL metrics
+        run: |
+          python -m warehouse.excel_report
+          python - <<'PY'
+          from warehouse import excel_report as x, metrics as m
+          con = m.connect("warehouse/build/warehouse.duckdb")
+          for s in ("all", "clean", "leaked"):
+              r, k = x.recalculate("warehouse/results/emotion_report.xlsx", s), m.kpis(con, s)
+              assert r["turns"] == k["turns"] and abs(r["macro_f1_emotions"] - k["macro_f1_emotions"]) < 1e-9, (s, r, k)
+              print(s, r["turns"], round(r["accuracy"], 4), round(r["macro_f1_emotions"], 4))
+          PY
       - name: Dashboard runs on the real build
         run: |
           python - <<'PY'

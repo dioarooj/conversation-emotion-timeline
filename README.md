@@ -174,11 +174,41 @@ What it found:
 pip install -r warehouse/requirements.txt
 python -m warehouse.pipeline       # downloads the pinned files, builds warehouse/build/warehouse.duckdb
 python -m warehouse.analysis       # leakage bootstrap, agreement with research/, timing
-python -m pytest warehouse         # 21 tests on synthetic files, no downloads
+python -m pytest warehouse         # 25 tests on synthetic files, no downloads
 ```
 
 The marts are exported to [`warehouse/results/`](warehouse/results/) as CSV, together with the build
 report (row counts, timings, every test result).
+
+### Excel report
+
+Many teams read results in Excel, not in a dashboard. [`excel_report.py`](warehouse/excel_report.py)
+writes [`emotion_report.xlsx`](warehouse/results/emotion_report.xlsx) from the warehouse. It is a live
+workbook, not pasted numbers:
+
+- **Turns:** one row per test turn (7,740) as an Excel table with filters, holding the text, gold label,
+  prediction, confidence and whether the conversation is also in the training split.
+- **Overview:** KPIs written as formulas (`COUNTIFS`, `AVERAGEIFS`) over that table. A drop-down switches
+  the whole workbook between all test dialogues, the ones not seen in training and the ones also in
+  training.
+- **Per emotion:** precision, recall and F1 per label as formulas, with a bar chart. **Confusion:** a
+  confusion matrix of `COUNTIFS` cells with a colour scale.
+
+The tests and CI open the file in LibreOffice, set the drop-down, recalculate every formula, and
+compare each cell with the SQL metrics in `metrics.py`, for all three subsets.
+
+| subset | turns | accuracy | macro-F1 | mean confidence | confidence - accuracy |
+|---|---:|---:|---:|---:|---:|
+| all test dialogues | 7,740 | 78.7% | 0.380 | 0.836 | +0.049 |
+| not seen in training | 6,983 | 79.0% | 0.375 | 0.838 | +0.048 |
+| also in training | 757 | 76.4% | 0.357 | 0.820 | +0.057 |
+
+The model is slightly overconfident everywhere: its average confidence is about 5 points above its
+accuracy, a little more on the repeated conversations.
+
+```bash
+python -m warehouse.excel_report     # writes warehouse/results/emotion_report.xlsx
+```
 
 ### Orchestration with Airflow
 
@@ -303,6 +333,7 @@ static Hugging Face Space.
 | `warehouse/models/*.sql` | The SQL models of the DuckDB warehouse |
 | `warehouse/pipeline.py`, `warehouse/tests.yml` | Pipeline runner (dependency order, data tests, exports) and the data tests |
 | `warehouse/steps.py`, `warehouse/dags/` | Build steps and the Airflow DAG generated from the SQL graph, with a fault drill |
+| `warehouse/excel_report.py` | Excel workbook with formula-based KPIs, a subset drop-down and a chart |
 | `warehouse/metrics.py`, `warehouse/dashboard.py` | Metric definitions in SQL and the Streamlit dashboard that shows them |
 
 Built with React, TypeScript, Vite and Transformers.js; the study API with Fastify and SQLite; the data pipeline with DuckDB.
