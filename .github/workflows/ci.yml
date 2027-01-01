@@ -33,7 +33,9 @@ jobs:
           cache-dependency-path: warehouse/requirements.txt
       - run: pip install -r warehouse/requirements.txt
       - name: LibreOffice, to recalculate the Excel report's formulas in the tests
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update   # skip the slow man-page index rebuild
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui
       - run: python -m pytest -q warehouse
       - name: Build the warehouse from the pinned sources and run the data tests
         run: python -m warehouse.pipeline
