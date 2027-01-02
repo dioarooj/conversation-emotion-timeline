@@ -1,0 +1,17 @@
+{
+  "run": "2027-01-02, Google Cloud Shell, BigQuery sandbox (free tier, no billing), dataset emotion_warehouse (EU)",
+  "command": "curl -s --location https://raw.githubusercontent.com/dioarooj/conversation-emotion-timeline/main/warehouse/bq_cloudshell.sh | bash",
+  "note": "Summary of the full report written by warehouse/bigquery.py, as printed in Cloud Shell; the per-test list is shortened to the tests that did not pass.",
+  "timings_s": {"load_s": 10.95, "transform_s": 19.56},
+  "model_seconds": {"stg_dialogues": 1.85, "stg_predictions": 1.7, "int_split_overlap": 2.54, "quarantine_dialogues": 1.53,
+                    "stg_turns": 1.93, "int_turns_scored": 1.83, "mart_data_quality": 1.68, "mart_label_distribution": 1.68,
+                    "mart_dynamics": 1.69, "mart_leakage": 1.5, "mart_transitions": 1.63},
+  "bytes_processed": 47691584,
+  "tests": {"pass": 18, "warn": 1, "fail": 0},
+  "tests_not_passed": [{"model": "int_split_overlap", "test": "no test or validation dialogue also in train", "failing_rows": 183, "status": "warn"}],
+  "rows_per_table": {"stg_dialogues": 13118, "stg_predictions": 7740, "int_split_overlap": 2000, "quarantine_dialogues": 0,
+                     "stg_turns": 102979, "int_turns_scored": 7740, "mart_data_quality": 3, "mart_label_distribution": 21,
+                     "mart_dynamics": 12, "mart_leakage": 2, "mart_transitions": 306},
+  "all_tables_identical": true,
+  "bigquery_only_sql": ["mart_data_quality", "mart_leakage", "quarantine_dialogues", "stg_dialogues", "stg_turns"]
+}

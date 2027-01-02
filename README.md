@@ -174,7 +174,7 @@ What it found:
 pip install -r warehouse/requirements.txt
 python -m warehouse.pipeline       # downloads the pinned files, builds warehouse/build/warehouse.duckdb
 python -m warehouse.analysis       # leakage bootstrap, agreement with research/, timing
-python -m pytest warehouse         # 25 tests on synthetic files, no downloads
+python -m pytest warehouse         # 29 tests on synthetic files, no downloads
 ```
 
 The marts are exported to [`warehouse/results/`](warehouse/results/) as CSV, together with the build
@@ -208,6 +208,47 @@ accuracy, a little more on the repeated conversations.
 
 ```bash
 python -m warehouse.excel_report     # writes warehouse/results/emotion_report.xlsx
+```
+
+### The same warehouse on Google BigQuery
+
+[`bigquery.py`](warehouse/bigquery.py) runs the warehouse on Google BigQuery and checks it table by table
+against the DuckDB build. Five models need BigQuery's SQL dialect and have their own version in
+[`models_bigquery/`](warehouse/models_bigquery/):
+
+- DuckDB's list lambdas become `ARRAY(SELECT ... FROM UNNEST(...) WITH OFFSET)`, and 1-based list
+  indexing becomes `OFFSET()`.
+- `MD5` returns bytes in BigQuery, so it is wrapped in `TO_HEX`.
+- Correlated subqueries become joins.
+- BigQuery arrays cannot hold `NULL`, so a label code that isn't a number becomes -1. The quarantine
+  still catches it as "outside 0-6".
+
+The other six models run unchanged. The raw tables are built by the same Python code as the DuckDB
+build and uploaded, so both engines start from identical rows. The script uses only load jobs and
+`CREATE TABLE ... AS SELECT`, so it runs in the free BigQuery sandbox with no billing account.
+
+Run in Google Cloud Shell on 2 January 2027 ([`bigquery_check.json`](warehouse/results/bigquery_check.json)):
+
+| | result |
+|---|---|
+| tables built in BigQuery | 11 (102,979 turns, 13,118 dialogues) |
+| identical to the DuckDB tables, row by row | **11 of 11** |
+| data tests from `tests.yml`, run in BigQuery | 18 pass, 1 warning (the 183 validation and test dialogues also in train), 0 fail |
+| upload of the raw tables | 11.0 s |
+| all eleven models | 19.6 s (1.5 to 2.5 s each) |
+| data scanned | 47.7 MB (the free tier allows 1 TB a month) |
+
+DuckDB builds the same tables in 1.2 s in a 4-vCPU container. BigQuery takes about 1.5 s per
+query, whatever the size, so at 100,000 rows it is slower. It only pays off on data that no longer
+fits on one machine. The point here is that the SQL and the data tests move to a cloud warehouse
+with the same results.
+
+```bash
+# in Google Cloud Shell (already signed in), with a project selected:
+curl -s --location https://raw.githubusercontent.com/dioarooj/conversation-emotion-timeline/main/warehouse/bq_cloudshell.sh | bash
+# or anywhere with Google credentials:
+pip install google-cloud-bigquery pyarrow db-dtypes
+python -m warehouse.pipeline && python -m warehouse.bigquery --project YOUR_PROJECT
 ```
 
 ### Orchestration with Airflow
@@ -333,6 +374,7 @@ static Hugging Face Space.
 | `warehouse/models/*.sql` | The SQL models of the DuckDB warehouse |
 | `warehouse/pipeline.py`, `warehouse/tests.yml` | Pipeline runner (dependency order, data tests, exports) and the data tests |
 | `warehouse/steps.py`, `warehouse/dags/` | Build steps and the Airflow DAG generated from the SQL graph, with a fault drill |
+| `warehouse/bigquery.py`, `warehouse/models_bigquery/` | The warehouse on Google BigQuery (dialect versions of five models) and the check against DuckDB |
 | `warehouse/excel_report.py` | Excel workbook with formula-based KPIs, a subset drop-down and a chart |
 | `warehouse/metrics.py`, `warehouse/dashboard.py` | Metric definitions in SQL and the Streamlit dashboard that shows them |
 
