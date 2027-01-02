@@ -62,7 +62,8 @@ def canonical(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     for c in df.columns:
         if df[c].dtype == object and len(df) and hasattr(df[c].iloc[0], "__len__") and not isinstance(df[c].iloc[0], str):
-            df[c] = df[c].map(lambda v: tuple(v) if v is not None else ())
+            # numpy scalars print as np.int32(1) vs np.int64(1): compare plain Python values
+            df[c] = df[c].map(lambda v: tuple(x.item() if hasattr(x, "item") else x for x in v) if v is not None else ())
         elif pd.api.types.is_float_dtype(df[c]):
             df[c] = df[c].round(9)
         elif pd.api.types.is_integer_dtype(df[c]) or str(df[c].dtype) == "Int64":
